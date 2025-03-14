@@ -14,9 +14,6 @@ const RechargeResultPage: React.FC = () => {
         {
             result === "success" ? <Success /> : <Failed />
         }
-        <button className="btn btn-primary mt-3" onClick={() => {
-            window.close();
-        }}>Close</button>
     </div>
 }
 
