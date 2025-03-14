@@ -12,9 +12,9 @@ const getEnv = () => {
 
 const checkEnv = () => {
     const url = window.location.href;
-    if (url.indexOf("https://order-test") >= 0) {
+    if (url.indexOf("https://wallet-test") >= 0) {
         env = Env.Test
-    } else if (url.indexOf("https://order.dashfun.games") >= 0) {
+    } else if (url.indexOf("https://wallet.dashfun.games") >= 0) {
         env = Env.Prod
     } else {
         env = Env.Dev
