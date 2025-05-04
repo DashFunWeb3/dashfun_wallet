@@ -83,7 +83,6 @@ const RechargePage: React.FC = () => {
 const PaypaylRecharge: React.FC<{ orderId: string }> = ({ orderId }) => {
     return <PayPalScriptProvider options={{
         clientId: PaypalClientId(),
-        buyerCountry: "US",
         currency: "USD",
         components: "buttons",
         disableFunding: "paylater",
