@@ -111,7 +111,7 @@ const PaypaylRecharge: React.FC<{ orderId: string }> = ({ orderId }) => {
                 try {
                     console.log("on approve", data);
                     const order = await RechargeApi.paypalCaptureOrder(orderId);
-                    if (order.status == 1) {
+                    if (order.status == 5) {
                         window.location.href = "/recharge/result/success";
                     } else {
                         window.location.href = "/recharge/result/failed";
