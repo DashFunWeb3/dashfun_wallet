@@ -1,7 +1,7 @@
 import { Env, getEnv } from "../Env";
 
-const api_local = "https://tma-server-test.nexgami.com/api/v1/"
-// const api_local = "http://localhost:8088/api/v1/"
+// const api_local = "https://tma-server-test.nexgami.com/api/v1/"
+const api_local = "http://localhost:8088/api/v1/"
 const api_test = "https://dashfun-server-test.nexgami.com/api/v1/"
 const api_prod = "https://tma-server.dashfun.games/api/v1/"
 

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react"
-import { useParams } from "react-router-dom"
-import { RechargeApi, RechargeOrderDetail, UserApi } from "../../components/DashFunApi";
+import { useNavigate, useParams } from "react-router-dom"
+import { PaypalClientId, RechargeApi, RechargeOrderDetail, UserApi } from "../../components/DashFunApi";
 import { L, LangKeys } from "../../components/language/Language";
 import { formatNumber, toCurrency } from "../../components/Utils";
 import Avatar from "react-avatar";
+import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
 
 const RechargePage: React.FC = () => {
     const ps = useParams();
@@ -11,6 +12,7 @@ const RechargePage: React.FC = () => {
     const [userAvatar, setUserAvatar] = useState<string>("");
     const [loading, setLoading] = useState(false);
     const [orderDetail, setOrderDetail] = useState<RechargeOrderDetail | null>(null);
+    const nav = useNavigate();
 
     const getOrder = async (orderId: string) => {
         setLoading(true);
@@ -42,7 +44,7 @@ const RechargePage: React.FC = () => {
 
     return (
         <div className="w-full flex flex-col gap-2 items-center justify-center">
-            <img src="https://res.dashfun.games/icons/dashfun-icon-256.png" className="w-24"/>
+            <img src="https://res.dashfun.games/icons/dashfun-icon-256.png" className="w-24" />
             <p className="text-3xl font-semibold pb-2">DashFun Order</p>
             {
                 loading ? <span className="loading loading-dots loading-xl"></span> :
@@ -72,13 +74,63 @@ const RechargePage: React.FC = () => {
                             </div>
                         </div>
                         <div className="divider"></div>
-                        <form action={RechargeApi.stripeCheckoutUrl()} method="post">
-                            <input type="hidden" name="order_id" value={orderId} />
-                            <button className="btn btn-primary" type="submit">Checkout</button>
-                        </form>
+                        {/* <StripeRecharge orderId={orderId || ""} /> */}
+                        <PaypaylRecharge orderId={orderId || ""} />
                     </div>}
         </div>
     )
+}
+
+const PaypaylRecharge: React.FC<{ orderId: string }> = ({ orderId }) => {
+    return <PayPalScriptProvider options={{
+        clientId: PaypalClientId(),
+        buyerCountry: "US",
+        currency: "USD",
+        components: "buttons",
+        disableFunding: "paylater",
+
+    }}>
+        <PayPalButtons
+            style={{
+                shape: "rect",
+                layout: "vertical",
+                color: "blue",
+                label: "pay",
+            }}
+
+            createOrder={async (data) => {
+                try {
+                    console.log("create order", data);
+                    const order = await RechargeApi.paypalCreateOrder(orderId);
+                    return order.payment_id;
+                } catch (e) {
+                    throw new Error(e as string)
+                }
+            }}
+
+            onApprove={async (data) => {
+                try {
+                    console.log("on approve", data);
+                    const order = await RechargeApi.paypalCaptureOrder(orderId);
+                    // if (order.status == 1) {
+                    //     window.location.href = "/recharge/result/success";
+                    // } else {
+                    //     window.location.href = "/recharge/result/failed";
+                    // }
+                } catch (e) {
+                    // window.location.href = "/recharge/result/failed";
+                    throw new Error(e as string)
+                }
+            }}
+        />
+    </PayPalScriptProvider>
+}
+
+const StripeRecharge: React.FC<{ orderId: string }> = ({ orderId }) => {
+    return <form action={RechargeApi.stripeCheckoutUrl()} method="post">
+        <input type="hidden" name="order_id" value={orderId} />
+        <button className="btn btn-primary" type="submit">Checkout</button>
+    </form>
 }
 
 export default RechargePage

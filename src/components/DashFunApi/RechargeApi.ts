@@ -38,6 +38,43 @@ const RechargeApi = {
         return RechargeApi.apiUrl("stripe/checkout")
     },
 
+    paypalCreateOrder: async (orderId: string): Promise<RechargeOrder> => {
+        const api = RechargeApi.apiUrl() + "paypal/create_order"
+
+        const formdata = new FormData()
+        formdata.append("order_id", orderId)
+        const result = await axios.post(api, formdata)
+        if (result.status == 200) {
+            if (result.data.code == 0) {
+                return result.data.data as RechargeOrder;
+            } else {
+                throw result.data.msg
+            }
+        }
+        else {
+            throw result.status
+        }
+    },
+
+    paypalCaptureOrder: async (orderId: string): Promise<RechargeOrder> => {
+        const api = RechargeApi.apiUrl() + "paypal/capture_order"
+
+        const formdata = new FormData()
+        formdata.append("order_id", orderId)
+        const result = await axios.post(api, formdata)
+        if (result.status == 200) {
+            if (result.data.code == 0) {
+                return result.data.data as RechargeOrder;
+            } else {
+                throw result.data.msg
+            }
+        }
+        else {
+            throw result.status
+        }
+    },
+
+
     getOrder: async (orderId: string): Promise<RechargeOrder> => {
         const api = RechargeApi.apiUrl() + "order/" + orderId
         const result = await axios.get(api)
