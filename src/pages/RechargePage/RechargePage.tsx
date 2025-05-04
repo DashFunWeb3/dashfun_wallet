@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { useNavigate, useParams } from "react-router-dom"
+import { useParams } from "react-router-dom"
 import { PaypalClientId, RechargeApi, RechargeOrderDetail, UserApi } from "../../components/DashFunApi";
 import { L, LangKeys } from "../../components/language/Language";
 import { formatNumber, toCurrency } from "../../components/Utils";
@@ -12,7 +12,6 @@ const RechargePage: React.FC = () => {
     const [userAvatar, setUserAvatar] = useState<string>("");
     const [loading, setLoading] = useState(false);
     const [orderDetail, setOrderDetail] = useState<RechargeOrderDetail | null>(null);
-    const nav = useNavigate();
 
     const getOrder = async (orderId: string) => {
         setLoading(true);
@@ -112,13 +111,13 @@ const PaypaylRecharge: React.FC<{ orderId: string }> = ({ orderId }) => {
                 try {
                     console.log("on approve", data);
                     const order = await RechargeApi.paypalCaptureOrder(orderId);
-                    // if (order.status == 1) {
-                    //     window.location.href = "/recharge/result/success";
-                    // } else {
-                    //     window.location.href = "/recharge/result/failed";
-                    // }
+                    if (order.status == 1) {
+                        window.location.href = "/recharge/result/success";
+                    } else {
+                        window.location.href = "/recharge/result/failed";
+                    }
                 } catch (e) {
-                    // window.location.href = "/recharge/result/failed";
+                    // wind ow.location.href = "/recharge/result/failed";
                     throw new Error(e as string)
                 }
             }}
@@ -126,11 +125,11 @@ const PaypaylRecharge: React.FC<{ orderId: string }> = ({ orderId }) => {
     </PayPalScriptProvider>
 }
 
-const StripeRecharge: React.FC<{ orderId: string }> = ({ orderId }) => {
-    return <form action={RechargeApi.stripeCheckoutUrl()} method="post">
-        <input type="hidden" name="order_id" value={orderId} />
-        <button className="btn btn-primary" type="submit">Checkout</button>
-    </form>
-}
+// const StripeRecharge: React.FC<{ orderId: string }> = ({ orderId }) => {
+//     return <form action={RechargeApi.stripeCheckoutUrl()} method="post">
+//         <input type="hidden" name="order_id" value={orderId} />
+//         <button className="btn btn-primary" type="submit">Checkout</button>
+//     </form>
+// }
 
 export default RechargePage
